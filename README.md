@@ -88,14 +88,15 @@ reviewed everything myself.
 - API URL is hardcoded to `localhost`
 
 ## ScreenShots
+Login Page -
 ![Login page- ](image.png)
-
+Register Page-
 ![Register Page-](image-1.png)
-
+Application Adding page
 ![Application Adding page -](image-2.png)
-
+Search -
 ![Search -](image-3.png)
-
+Update -
 ![Update -](image-4.png)
-
+Delete -
 ![Delete -](image-5.png)
