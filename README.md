@@ -59,26 +59,33 @@ The tests use an in-memory MongoDB, so your real data is never touched.
 The first run downloads a MongoDB binary and needs internet.
 **7 tests pass.** [Add what they cover.]
 
-## Screenshots
-[Login] [Dashboard] [Test results]
-
 ## AI development experience (Code0)
-[2-3 sentences: how you used Code0, that you used Normal mode and approved
-each change, and that you also used another AI assistant.]
 
-| # | Task | What Code0 did | What I verified | Outcome |
-|---|------|----------------|-----------------|---------|
-| 1 | Server-down message | Wrapped fetch in try/catch | Stopped the backend and saw the message | [your result] |
-| 2 | Stale search results | Added request-ID check | [what you did] | [your result] |
-| 3 | API tests | Split app.js/server.js, wrote 7 tests | Ran them, read the DB guard | 7 passing |
-| 4 | [Auth review] | [what it found] | [what you changed] | [outcome] |
+I used the Code0 VS Code extension (CodeZero) in a chat with each edit and command
+approved by me, so I read every diff before it was applied. I used Code0 to review
+security, trace data flow, fix bugs and build the test suite. The initial project
+scaffolding was written with another AI assistant, and I ran, tested, debugged and
+reviewed everything myself.
+
+| # | Task | Prompt to Code0 | What Code0 did | What I independently verified | Outcome |
+|---|------|-----------------|----------------|-------------------------------|---------|
+| 1 | Security review of `routes/auth.js` | "Review routes/auth.js for security and validation problems" | Ran a review with a sub-agent, read the auth route, middleware and JWT usage, and reported two LOW findings: permissive email validation, and a distinct response for existing emails (account enumeration) | I read both findings and checked them against my code. I accepted.| Two low-severity issues documented; no high-severity issues found |
+| 2 | Understand the request flow | "Explain how a request travels from Dashboard.jsx to MongoDB" | Traced the path: Dashboard → `api.js` (JWT header) → Express routes → auth middleware → Mongoose → MongoDB, with file and line references | I compared the trace with my own files, including how the auth middleware sets `req.userId` and how every query filters by `user` | I can explain the full request path end to end |
+| 3 | Friendly error when the server is down | "What happens in api.js if the server is down? Show a friendly message" | Its first attempt was not applied. In the second, it wrapped `fetch` in `try/catch`, throwing "We couldn't reach the server. Please try again.", and ran a production build | I reviewed the diff before allowing it, and checked that the 401 handling and error throwing were preserved. I stopped the backend and confirmed the message appeared | Users see a clear message instead of "Failed to fetch" |
+| 4 | Fix stale search results (race condition) | "Fast typing in search may show results from an older request. Confirm whether this can happen, then make the smallest fix and explain it" | Confirmed that each search starts an independent request and an older response could overwrite newer results. Added a request counter (`useRef`) so only the latest request updates results or errors. Ran lint and build | I reviewed the diff and checked that the counter increments before the `await` and guards both the success and error paths. tested with Slow 4G in DevTools. | Outdated responses can no longer replace newer results. Lint reports one warning about the effect calling `load`, which already existed |
+| 5 | API tests and app/server split | "Split server.js into app.js and server.js. Add Jest/Supertest tests. Tests must use only jobtracker_test and refuse to clear any other database…" | Plan mode could not edit my project because the repository was not registered in CodeZero, so I re-ran it as a direct edit. Code0 created `app.js`, slimmed `server.js`, added 7 tests and a guard that refuses to clear any database except `jobtracker_test`. Its first tests failed, so it switched to an in-memory MongoDB and tried several versions. It then found that Jest was breaking the database handshake and ran the app in a separate Node process instead | I ran `npm test` myself and all 7 tests passed. I reviewed the diff and the database guard. I confirmed my Atlas data was unchanged | 7 passing tests (register, duplicate email, wrong password, missing token, CRUD, invalid status, cross-user access, database guard) that cannot touch real data |
+
+### Notes on working with Code0
+- Code0's plan runner could not edit an unregistered repository, so I used direct chat with approval of each change.
+- Its first test setups failed; I followed its debugging and reviewed the final working approach rather than accepting the first result.
 
 ## Known limitations
 - No password reset or email verification
+- Email validation is a simple pattern, and registering with an existing email returns a distinct message (low-severity findings from the Code0 review)
 - No pagination
-- No frontend tests
-- Token stored in localStorage
-- API URL is hardcoded to localhost
+- No frontend tests; backend tests run the server in a separate process against an in-memory MongoDB, and the first run downloads a MongoDB binary (internet needed)
+- Token stored in `localStorage`
+- API URL is hardcoded to `localhost`
 
 ## ScreenShots
 Login page- 
