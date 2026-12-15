@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import ApplicationForm from "./ApplicationForm";
 
@@ -8,13 +8,18 @@ export default function Dashboard({ onLogout }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
+    const requestId = ++latestRequest.current;
     try {
-      setItems(await api(`/applications?${new URLSearchParams({ q, status })}`));
-      setError("");
+      const results = await api(`/applications?${new URLSearchParams({ q, status })}`);
+      if (requestId === latestRequest.current) {
+        setItems(results);
+        setError("");
+      }
     } catch (err) {
-      setError(err.message);
+      if (requestId === latestRequest.current) setError(err.message);
     }
   }, [q, status]);
 
