@@ -28,14 +28,22 @@ server/   Express API
 React → `api.js` → Express routes → Mongoose → MongoDB.
 
 ## Setup
-Requires Node.js and a MongoDB connection string (Atlas or local).
+Requires Node.js (LTS) and a MongoDB connection string (MongoDB Atlas free tier works).
 
 ```bash
 git clone https://github.com/Ranjitha-Y/job-tracker.git
 cd job-tracker/server
 npm install
+cd ../client
+npm install
 ```
-Copy `.env.example` to `.env` and fill in your values.
+Create `server/.env` from `server/.env.example`:
+```
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=any_long_random_text
+PORT=5000
+```
+If you use Atlas, allow your IP address under **Network Access**.
 
 ## Run
 ```bash
