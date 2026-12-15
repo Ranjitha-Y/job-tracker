@@ -31,7 +31,7 @@ React → `api.js` → Express routes → Mongoose → MongoDB.
 Requires Node.js and a MongoDB connection string (Atlas or local).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/job-tracker.git
+git clone https://github.com/Ranjitha-Y/job-tracker.git
 cd job-tracker/server
 npm install
 ```
@@ -57,7 +57,7 @@ npm test
 ```
 The tests use an in-memory MongoDB, so your real data is never touched.
 The first run downloads a MongoDB binary and needs internet.
-**7 tests pass.** [Add what they cover.]
+**7 tests pass**, covering registration and duplicate email, wrong password, missing token, application CRUD, invalid status, cross-user access, and the database safety guard.
 
 ## AI development experience (Code0)
 
@@ -88,15 +88,14 @@ reviewed everything myself.
 - API URL is hardcoded to `localhost`
 
 ## ScreenShots
-Login page- 
-![alt text](image.png)
-Register Page-
-![alt text](image-1.png)
-Application Adding page -
-![alt text](image-2.png)
-Search -
-![alt text](image-3.png)
-Update -
-![alt text](image-4.png)
-Delete -
-![alt text](image-5.png)
+![Login page- ](image.png)
+
+![Register Page-](image-1.png)
+
+![Application Adding page -](image-2.png)
+
+![Search -](image-3.png)
+
+![Update -](image-4.png)
+
+![Delete -](image-5.png)
